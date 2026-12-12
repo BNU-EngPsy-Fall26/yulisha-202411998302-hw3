@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fbf8f0">
+<title>人因学习手帐 · 工程心理学学习搭档</title>
+<style>
+  :root {
+    --paper: #fbf8f0;
+    --paper-deep: #f4eddf;
+    --ink: #493d35;
+    --ink-soft: #75695e;
+    --line: #695247;
+    --blue: #dceef0;
+    --blue-strong: #a8cfd2;
+    --coral: #e9a18c;
+    --coral-soft: #f8e3db;
+    --yellow: #f5d88f;
+    --green: #c3cc9b;
+    --white: #fffefa;
+    --red: #a5483d;
+    --shadow: 0 9px 0 rgba(91, 69, 52, .08), 0 18px 38px rgba(91, 69, 52, .08);
+  }
+  * { box-sizing: border-box; }
+  html { min-height: 100%; background: var(--paper); }
+  body {
+    min-height: 100vh; margin: 0; color: var(--ink);
+    font-family: "Nunito", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 12% 15%, rgba(232,161,140,.13) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 82% 12%, rgba(168,207,210,.2) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 88% 72%, rgba(245,216,143,.22) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 19% 83%, rgba(195,204,155,.18) 0 2px, transparent 2.5px),
+      repeating-linear-gradient(0deg, rgba(120,93,71,.018) 0 1px, transparent 1px 5px);
+    background-size: 180px 180px, 230px 230px, 210px 210px, 190px 190px, auto;
+  }
+  button, textarea { font: inherit; }
+  button { color: inherit; }
+  .topbar {
+    width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; background: var(--blue); border: 1.7px solid var(--line); border-radius: 47% 53% 50% 45%; transform: rotate(-5deg); box-shadow: 2px 3px 0 rgba(73,61,53,.09); }
+  .brand-mark svg { width: 31px; height: 31px; }
+  .brand-title { font-size: 15px; font-weight: 850; letter-spacing: .04em; }
+  .brand-sub { margin-top: 2px; color: var(--ink-soft); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+  #reset { border: 1.5px solid var(--line); border-radius: 15px 13px 16px 12px; padding: 9px 15px; background: var(--white); cursor: pointer; box-shadow: 2px 3px 0 rgba(73,61,53,.08); transition: transform .16s, box-shadow .16s; }
+  #reset:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 3px 5px 0 rgba(73,61,53,.12); }
+  #reset:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(168, 207, 210, .8); outline-offset: 3px; }
+
+  .page { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding-bottom: 36px; }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; min-height: 270px; padding: 18px 40px 25px; position: relative; }
+  .hero-copy { position: relative; z-index: 1; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #9b6d58; text-transform: uppercase; }
+  .eyebrow::before { content: "✳"; color: #d78870; font-size: 17px; }
+  .hero h1 { margin: 12px 0 10px; font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif; font-size: clamp(35px, 5vw, 55px); line-height: 1.16; letter-spacing: .035em; font-weight: 700; }
+  .hero h1 .highlight { position: relative; white-space: nowrap; z-index: 0; }
+  .hero h1 .highlight::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -5px; bottom: 2px; height: 13px; border-radius: 55% 35% 45% 30%; background: var(--yellow); transform: rotate(-1.4deg); }
+  .hero p { max-width: 520px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.9; }
+  .hero-stamp { margin-top: 17px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; background: rgba(255,254,250,.72); border: 1px dashed #c8a68f; border-radius: 16px 13px 18px 12px; color: #806750; font-size: 12px; }
+  .hero-stamp span { color: #d98770; font-size: 15px; }
+  .hero-art { display: flex; justify-content: center; align-items: center; min-height: 220px; position: relative; }
+  .hero-art::before { content: ""; width: 245px; height: 210px; border-radius: 48% 52% 44% 56%; background: #f7e9c9; position: absolute; transform: rotate(6deg); }
+  .hero-art svg { width: min(300px, 100%); position: relative; filter: drop-shadow(2px 5px 0 rgba(73,61,53,.08)); overflow: visible; }
+  .doodle { position: absolute; color: #bb8a65; font-size: 24px; user-select: none; }
+  .doodle.one { top: 27px; right: 15%; transform: rotate(12deg); color: #df967c; }
+  .doodle.two { bottom: 22px; left: 10%; transform: rotate(-14deg); color: #829b79; }
+
+  .privacy-note { margin: 2px 0 18px; display: flex; align-items: flex-start; gap: 9px; padding: 11px 15px; color: #76664f; font-size: 12px; line-height: 1.7; background: rgba(255,248,225,.8); border: 1px dashed #d5bd81; border-radius: 13px 17px 12px 15px; }
+  .privacy-note .note-icon { flex: 0 0 auto; font-size: 16px; line-height: 1.4; }
+
+  .desk { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .side-page, .chat-page { position: relative; background: var(--white); border: 1.6px solid rgba(105,82,71,.72); box-shadow: var(--shadow); }
+  .side-page { padding: 24px 19px; border-radius: 20px 15px 22px 16px; transform: rotate(-.35deg); }
+  .side-page::after { content: ""; position: absolute; top: -8px; left: 44%; width: 67px; height: 17px; background: rgba(245,216,143,.72); border: 1px solid rgba(162,129,75,.25); transform: rotate(-3deg); }
+  .side-kicker { color: #a8795b; font-size: 10px; letter-spacing: .14em; font-weight: 800; text-transform: uppercase; }
+  .side-page h2 { margin: 8px 0 7px; font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 23px; }
+  .side-intro { margin: 0 0 18px; font-size: 12px; line-height: 1.75; color: var(--ink-soft); }
+  .task-list { display: grid; gap: 9px; }
+  .task-button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 11px; text-align: left; cursor: pointer; background: #fffefa; border: 1px solid #ded1c1; border-radius: 12px 15px 11px 14px; transition: transform .16s, background .16s; }
+  .task-button:hover { transform: translateX(3px) rotate(-.4deg); background: #fff7e5; }
+  .task-icon { width: 31px; height: 31px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 11px 9px 12px 8px; background: var(--blue); font-size: 16px; }
+  .task-button:nth-child(2) .task-icon { background: var(--coral-soft); }
+  .task-button:nth-child(3) .task-icon { background: #eef0dc; }
+  .task-title { display: block; font-size: 12px; font-weight: 800; }
+  .task-caption { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 10px; }
+  .side-divider { margin: 20px 0 15px; border: 0; border-top: 1px dashed #d9cbbb; }
+  .chapter-label { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; }
+  .chapter-label span:last-child { color: #aa8169; font-size: 10px; font-weight: 600; }
+  .progress-track { height: 7px; margin-top: 8px; overflow: hidden; border: 1px solid #d9cbbb; border-radius: 99px; background: #f4eee3; }
+  .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9fbe9b, #c4cc92); transition: width .2s ease; }
+  .chapter-dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+  .week-chip { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 4px 6px; border: 1px solid #cdbba8; border-radius: 7px 6px 8px 5px; background: #fff; color: #786655; font-size: 9px; cursor: pointer; transition: transform .14s, box-shadow .14s; }
+  .week-chip:nth-child(3n + 1) { background: #fffaf0; }
+  .week-chip:nth-child(3n + 2) { background: #f3faf8; }
+  .week-chip:nth-child(3n) { background: #fff6f2; }
+  .week-chip:hover { transform: translateY(-1px); }
+  .week-chip[aria-pressed="true"] { border: 2px solid #9a705d; padding: 3px 5px; box-shadow: 0 0 0 2px rgba(233,161,140,.2); color: #493d35; font-weight: 800; }
+  .week-chip .week-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #ded5c9; }
+  .week-chip[data-status="learning"] .week-dot { background: #e0a55f; }
+  .week-chip[data-status="mastered"] .week-dot { background: #8faa79; }
+  .week-progress-detail { min-height: 34px; margin-top: 9px; padding: 7px 8px; border-left: 2px solid #a9c7bd; background: #f6faf7; color: #776b5e; font-size: 10px; line-height: 1.55; }
+  .week-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+  .week-actions button { padding: 5px 8px; border: 1px solid #ccb9a4; border-radius: 9px 8px 10px 7px; background: #fff; color: #705b4a; font-size: 9px; cursor: pointer; }
+  #mark-mastered { background: #edf3e4; border-color: #abb892; }
+  .week-actions button:disabled { opacity: .45; cursor: default; }
+  #clear-progress { border-color: transparent; background: transparent; color: #9a8170; }
+  .side-footnote { margin: 10px 0 0; color: #867768; font-size: 9px; line-height: 1.6; }
+  .side-cat { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .side-cat svg { width: 76px; height: 65px; }
+
+  .chat-page { min-height: 610px; overflow: hidden; border-radius: 15px 22px 16px 21px; display: flex; flex-direction: column; }
+  .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-bottom: 1px dashed #d9cbbb; background: #fffdf7; }
+  .chat-heading { display: flex; align-items: center; gap: 11px; }
+  .chat-cat { width: 42px; height: 42px; display: grid; place-items: center; background: var(--blue); border: 1px solid var(--line); border-radius: 46% 52% 44% 55%; transform: rotate(3deg); }
+  .chat-cat svg { width: 33px; }
+  .chat-title { font-size: 14px; font-weight: 850; }
+  .chat-subtitle { margin-top: 3px; color: var(--ink-soft); font-size: 10px; }
+  .online { display: flex; align-items: center; gap: 6px; color: #71845f; font-size: 10px; white-space: nowrap; }
+  .online::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9eb578; box-shadow: 0 0 0 3px #edf1df; }
+  #log { flex: 1; min-height: 305px; max-height: 440px; overflow: auto; padding: 21px 22px 13px; scroll-behavior: smooth; background-image: repeating-linear-gradient(to bottom, transparent 0 37px, rgba(166,196,194,.14) 38px 39px); }
+  .message { display: flex; align-items: flex-end; gap: 9px; margin: 0 0 16px; animation: pop-in .25s ease-out both; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  .message.user { justify-content: flex-end; }
+  .cat-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; background: #f9e5dd; border: 1px solid #8c6656; border-radius: 44% 52% 46% 55%; transform: rotate(-4deg); }
+  .cat-avatar svg { width: 28px; height: 28px; }
+  .bubble { max-width: min(82%, 570px); padding: 11px 15px; border: 1.4px solid #9c8170; background: #fffefa; border-radius: 16px 17px 17px 6px; line-height: 1.8; font-size: 13px; overflow-wrap: anywhere; box-shadow: 2px 3px 0 rgba(73,61,53,.055); }
+  .user .bubble { color: #3e4e4d; background: #e6f1ed; border-color: #7f9b8b; border-radius: 17px 16px 6px 17px; }
+  .err .bubble { color: var(--red); background: #fff1ed; border-color: #d79b8f; }
+  .meta { margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(120,105,94,.28); color: #938477; font-size: 10px; line-height: 1.5; }
+  .bubble code { padding: 1px 5px; background: #f4eee3; border-radius: 5px; color: #8a594b; }
+  .starter { margin: 0 22px 13px 67px; padding: 12px 14px 14px; background: #fffaf0; border: 1px dashed #d7bd8d; border-radius: 13px 17px 12px 15px; }
+  .starter-label { margin-bottom: 8px; color: #917354; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+  .examples { display: flex; flex-wrap: wrap; gap: 7px; }
+  .examples button { padding: 6px 10px; background: #fff; border: 1px solid #d8c9b8; border-radius: 12px 10px 13px 9px; cursor: pointer; color: #66564a; font-size: 11px; transition: transform .15s, background .15s; }
+  .examples button:hover { transform: translateY(-2px) rotate(-.5deg); background: #eef7f5; }
+  .composer { padding: 13px 19px 15px; background: #fffdf8; border-top: 1px dashed #d9cbbb; }
+  .composer-label { display: flex; justify-content: space-between; gap: 10px; margin: 0 3px 7px; color: #8a7968; font-size: 10px; }
+  .row { display: flex; align-items: flex-end; gap: 9px; }
+  textarea { width: 100%; min-height: 52px; max-height: 130px; resize: vertical; padding: 12px 14px; color: var(--ink); background: #fff; border: 1.5px solid #b9a593; border-radius: 14px 17px 12px 15px; line-height: 1.6; font-size: 13px; }
+  textarea::placeholder { color: #a79787; }
+  #send { flex: 0 0 auto; min-height: 47px; padding: 0 17px; border: 1.5px solid #8c6851; border-radius: 14px 11px 15px 12px; background: var(--yellow); color: #574635; font-weight: 850; cursor: pointer; box-shadow: 2px 3px 0 rgba(73,61,53,.1); transition: transform .15s; }
+  #send:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); }
+  #send:disabled { opacity: .55; cursor: wait; }
+  .composer-hint { margin: 7px 3px 0; color: #9a8d7f; font-size: 10px; }
+  .page-footer { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 18px 0 0; color: #968574; font-size: 10px; letter-spacing: .04em; }
+  .page-footer span { color: #d58c75; }
+  @media (max-width: 800px) {
+    .hero { padding: 18px 14px 23px; grid-template-columns: 1.1fr .8fr; }
+    .hero-art::before { width: 190px; height: 174px; }
+    .desk { grid-template-columns: 220px minmax(0, 1fr); gap: 13px; }
+    .side-page { padding: 21px 14px; }
+    #log { padding-left: 15px; padding-right: 15px; }
+    .starter { margin-left: 54px; margin-right: 12px; }
+  }
+  @media (max-width: 620px) {
+    .topbar, .page { width: min(100% - 24px, 520px); }
+    .topbar { padding-top: 14px; }
+    .brand-title { font-size: 13px; }
+    .brand-sub { font-size: 8px; }
+    #reset { padding: 8px 11px; font-size: 12px; }
+    .hero { display: block; min-height: 0; padding: 20px 7px 16px; }
+    .hero h1 { font-size: 38px; }
+    .hero p { font-size: 13px; }
+    .hero-art { position: absolute; width: 120px; min-height: 100px; right: 0; top: 3px; opacity: .43; }
+    .hero-art::before { width: 98px; height: 90px; }
+    .hero-art svg { width: 130px; }
+    .doodle.one { top: 5px; right: 1%; }
+    .doodle.two { bottom: 6px; left: 4%; }
+    .privacy-note { font-size: 11px; margin-bottom: 13px; }
+    .desk { display: flex; flex-direction: column; gap: 13px; }
+    .side-page { order: 2; transform: none; padding: 17px; }
+    .side-page::after { left: 48%; }
+    .side-page h2 { font-size: 20px; }
+    .task-list { grid-template-columns: 1fr; }
+    .side-divider, .side-cat { display: none; }
+    .side-intro { margin-bottom: 11px; }
+    .chat-page { order: 1; min-height: 590px; }
+    #log { min-height: 295px; max-height: 48vh; padding: 17px 12px 10px; }
+    .chat-head { padding: 13px 14px; }
+    .starter { margin: 0 10px 11px 49px; padding: 10px; }
+    .examples { gap: 5px; }
+    .examples button { font-size: 10px; padding: 6px 8px; }
+    .composer { padding: 11px 11px 13px; }
+    .row { gap: 6px; }
+    textarea { min-height: 47px; padding: 10px; font-size: 12px; }
+    #send { min-height: 44px; padding: 0 12px; font-size: 12px; }
+    .bubble { max-width: 86%; padding: 9px 11px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M11 19 10 9q0-3 4-1l8 6 5-1 7-6q4-2 4 2l-1 11q4 5 1 12-4 9-15 8-12-1-14-10-1-6 2-11Z" fill="#fff9ee" stroke="#59463d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 13 7 4m13-6-6 6" stroke="#e8a18c" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="25" r="1.7" fill="#59463d"/><circle cx="29" cy="25" r="1.7" fill="#59463d"/><path d="m22 30 2 1 2-1m-2 1v3m-5-2-7-1m7 4-6 2m18-5 7-1m-7 4 6 2" stroke="#59463d" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="16" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/><ellipse cx="32" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/></svg>
+    </div>
+    <div><div class="brand-title">人因学习手帐</div><div class="brand-sub">Human Factors Study Buddy</div></div>
+  </div>
+  <button id="reset" type="button" aria-label="开始新对话">↻ 新开一页</button>
+</header>
+
+<main class="page">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <div class="eyebrow">Engineering Psychology · Study Journal</div>
+      <h1 id="hero-title">把人的因素，<br><span class="highlight">放进设计里</span></h1>
+      <p>从一个好奇的问题开始，把工程心理学的概念放回真实情境里，一起看懂人、任务与系统。</p>
+      <div class="hero-stamp"><span>✿</span> 概念速懂 · 案例拆解 · 轻松自测</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <span class="doodle one">✦</span><span class="doodle two">✿</span>
+      <svg viewBox="0 0 300 230" fill="none">
+        <path d="M72 105c-6-47 27-83 79-82 49 1 79 33 79 81 0 48-31 78-78 78-48 0-74-28-80-77Z" fill="#f5d88f" stroke="#5d473b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M82 105c-4-37 20-67 68-68 41-1 66 27 68 67 2 40-25 66-66 67-41 1-66-26-70-66Z" fill="#fff8e9" stroke="#b78462" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 1"/>
+        <path d="M151 68v38l25 13" stroke="#55443b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M151 47v7m0 99v7m-58-55h7m99 0h7m-88-41 5 5m68 70 5 5m0-80-5 5m-68 70-5 5" stroke="#806651" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M122 154c-4-16 3-29 15-35l-2-20q0-5 5-2l13 12 10-1 12-12q5-3 5 3l-1 20c11 7 16 20 11 35-5 13-18 20-36 20-17 0-28-7-32-20Z" fill="#dceef0" stroke="#55443b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m142 105 10 8m22-10-10 10" stroke="#e9a18c" stroke-width="3" stroke-linecap="round"/><circle cx="146" cy="137" r="2.5" fill="#55443b"/><circle cx="167" cy="137" r="2.5" fill="#55443b"/><path d="m151 144 5 3 5-3m-5 3v5m-10-4-8-1m8 6-7 2m27-7 8-1m-8 6 7 2" stroke="#55443b" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="139" cy="146" rx="4" ry="2.3" fill="#e9a18c"/><ellipse cx="177" cy="146" rx="4" ry="2.3" fill="#e9a18c"/>
+        <path d="m46 83 4 9 10 2-8 6 1 10-7-7-9 4 4-9-6-8 10 1 1-8Zm194 49 3 7 8 1-6 5 1 8-6-5-7 3 3-7-5-6 8 1 1-7Z" fill="#e9a18c" stroke="#614a3e" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M105 202c14 5 27 7 43 6m42-7c13-2 23-6 33-13" stroke="#9fb58c" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+      </svg>
+    </div>
+  </section>
+
+  <aside class="privacy-note"><span class="note-icon" aria-hidden="true">📌</span><span>小小隐私提醒：对话会记录在课程服务器上用于作业评估，请不要输入姓名、学号等个人信息。回答由 AI 生成，记得对照课件核实哦。</span></aside>
+
+  <section class="desk" aria-label="工程心理学学习工作台">
+    <aside class="side-page">
+      <div class="side-kicker">A little study menu</div>
+      <h2>今天想聊什么？</h2>
+      <p class="side-intro">选一个入口开始，也可以在右边直接写下你的问题。</p>
+      <div class="task-list examples">
+        <button class="task-button" type="button" data-prompt="请用一个生活中的例子解释什么是认知负荷理论。"><span class="task-icon">📖</span><span><span class="task-title">概念速懂</span><span class="task-caption">把术语讲得清楚好记</span></span></button>
+        <button class="task-button" type="button" data-prompt="为什么 ICU 的报警会被忽视？请用工程心理学的原理拆解。"><span class="task-icon">🔍</span><span><span class="task-title">案例拆解</span><span class="task-caption">从情境找到设计线索</span></span></button>
+        <button class="task-button" type="button" data-prompt="给我出一道工程心理学小题，先不要公布答案，等我作答后再给提示。"><span class="task-icon">✏️</span><span><span class="task-title">轻松自测</span><span class="task-caption">试着回忆，再获得反馈</span></span></button>
+      </div>
+      <hr class="side-divider">
+      <div class="chapter-label"><span>我的学习进度</span><span id="progress-summary">0 / 10 已掌握</span></div>
+      <div class="progress-track" role="progressbar" aria-label="已掌握周次" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="chapter-dots" id="week-list" aria-label="选择当前学习周">
+        <button class="week-chip" type="button" data-week="1" aria-pressed="false" data-status="new"><span>W1</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="2" aria-pressed="false" data-status="new"><span>W2</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="3" aria-pressed="false" data-status="new"><span>W3</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="4" aria-pressed="false" data-status="new"><span>W4</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="5" aria-pressed="false" data-status="new"><span>W5</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="6" aria-pressed="false" data-status="new"><span>W6</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="7" aria-pressed="false" data-status="new"><span>W7</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="8" aria-pressed="false" data-status="new"><span>W8</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="9" aria-pressed="false" data-status="new"><span>W9</span><i class="week-dot"></i></button>
+        <button class="week-chip" type="button" data-week="10" aria-pressed="false" data-status="new"><span>W10</span><i class="week-dot"></i></button>
+      </div>
+      <div class="week-progress-detail" id="week-progress-detail" aria-live="polite">选一周开始学习；成功完成的对话会记为一次学习活动。</div>
+      <div class="week-actions"><button id="mark-mastered" type="button" disabled>标记已掌握</button><button id="clear-progress" type="button">清除本地记录</button></div>
+      <p class="side-footnote" id="storage-note">灰点未开始 · 橙点学习中 · 绿点已掌握。记录保存在当前浏览器，每周是否掌握由你确认。</p>
+      <div class="side-cat" aria-hidden="true">
+        <svg viewBox="0 0 88 72" fill="none"><path d="M18 35 16 17q0-4 5-2l13 10 11-2 12-9q5-2 5 3l-1 18c8 9 8 21-1 29-8 7-28 8-38 0-9-7-11-19-4-29Z" fill="#dceef0" stroke="#59463d" stroke-width="2.5" stroke-linejoin="round"/><path d="m23 23 10 6m24-9-9 9" stroke="#e9a18c" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="43" r="2" fill="#59463d"/><circle cx="49" cy="43" r="2" fill="#59463d"/><path d="m39 48 3 2 3-2m-3 2v4m-7-2-8-1m8 5-7 2m21-6 8-1m-8 5 7 2" stroke="#59463d" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="28" cy="49" rx="3" ry="2" fill="#e9a18c"/><ellipse cx="55" cy="49" rx="3" ry="2" fill="#e9a18c"/><path d="m70 17 2 5 5 1-4 3 1 5-4-3-5 2 2-5-3-4 5 1 1-5Z" fill="#f5d88f" stroke="#59463d" stroke-width="1.3"/></svg>
+      </div>
+    </aside>
+
+    <section class="chat-page" aria-label="与工程心理学学习搭档对话">
+      <div class="chat-head">
+        <div class="chat-heading">
+          <div class="chat-cat" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M11 19 10 9q0-3 4-1l8 6 5-1 7-6q4-2 4 2l-1 11q4 5 1 12-4 9-15 8-12-1-14-10-1-6 2-11Z" fill="#fff9ee" stroke="#59463d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 13 7 4m13-6-6 6" stroke="#e8a18c" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="25" r="1.7" fill="#59463d"/><circle cx="29" cy="25" r="1.7" fill="#59463d"/><path d="m22 30 2 1 2-1m-2 1v3m-5-2-7-1m7 4-6 2m18-5 7-1m-7 4 6 2" stroke="#59463d" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="16" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/><ellipse cx="32" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/></svg></div>
+          <div><div class="chat-title">和小人因聊一聊</div><div class="chat-subtitle">你的工程心理学学习搭档</div></div>
+        </div>
+        <div class="online">学习中</div>
+      </div>
+      <div id="log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <div class="starter" id="starter">
+        <div class="starter-label">✦ 可以从这些问题开始</div>
+        <div class="examples">
+          <button type="button">什么是信号检测论？</button>
+          <button type="button">为什么 ICU 的报警会被忽视？</button>
+          <button type="button">d′ 和 β 有什么区别？</button>
+        </div>
+      </div>
+      <form class="composer" id="f">
+        <div class="composer-label"><span>写下你的问题</span><span>Enter 发送 · Shift + Enter 换行</span></div>
+        <div class="row">
+          <textarea id="q" aria-label="输入工程心理学问题" placeholder="比如：能用一个简单例子讲讲认知负荷吗？"></textarea>
+          <button id="send" type="submit">发送 ✦</button>
+        </div>
+        <div class="composer-hint">可以问概念、带案例来分析，或者请它给你一道练习题。</div>
+      </form>
+    </section>
+  </section>
+  <footer class="page-footer">画一张小小的学习手帐 <span>✿</span> 一起看见设计里的人</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="agent.js"></script>
+<script src="chat.js"></script>
+<script>
+  const log = document.getElementById('log'), q = document.getElementById('q'), send = document.getElementById('send');
+  const starter = document.getElementById('starter');
+  const progressSummary = document.getElementById('progress-summary');
+  const progressFill = document.getElementById('progress-fill');
+  const progressTrack = document.querySelector('.progress-track');
+  const progressDetail = document.getElementById('week-progress-detail');
+  const markMastered = document.getElementById('mark-mastered');
+  const storageNote = document.getElementById('storage-note');
+  const catAvatar = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M11 19 10 9q0-3 4-1l8 6 5-1 7-6q4-2 4 2l-1 11q4 5 1 12-4 9-15 8-12-1-14-10-1-6 2-11Z" fill="#fff9ee" stroke="#59463d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 13 7 4m13-6-6 6" stroke="#e8a18c" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="25" r="1.7" fill="#59463d"/><circle cx="29" cy="25" r="1.7" fill="#59463d"/><path d="m22 30 2 1 2-1m-2 1v3m-5-2-7-1m7 4-6 2m18-5 7-1m-7 4 6 2" stroke="#59463d" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="16" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/><ellipse cx="32" cy="29" rx="2.6" ry="1.5" fill="#e9a18c"/></svg>';
+  let messages = [], session = newSession();
+  const PROGRESS_KEY = 'engpsy-study-progress-v1';
+
+  function freshProgress() {
+    const weeks = {};
+    for (let w = 1; w <= 10; w++) weeks[w] = { successfulTurns: 0, mastered: false, lastStudied: '' };
+    return { activeWeek: null, weeks };
+  }
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+      if (!saved || typeof saved !== 'object') return freshProgress();
+      const clean = freshProgress();
+      const active = Number(saved.activeWeek);
+      clean.activeWeek = active >= 1 && active <= 10 ? active : null;
+      for (let w = 1; w <= 10; w++) {
+        const item = saved.weeks && saved.weeks[w];
+        if (!item || typeof item !== 'object') continue;
+        clean.weeks[w].successfulTurns = Math.max(0, Number.parseInt(item.successfulTurns, 10) || 0);
+        clean.weeks[w].mastered = Boolean(item.mastered);
+        clean.weeks[w].lastStudied = typeof item.lastStudied === 'string' ? item.lastStudied : '';
+      }
+      return clean;
+    } catch (_) {
+      return freshProgress();
+    }
+  }
+
+  let studyProgress = loadProgress();
+  let activeWeek = studyProgress.activeWeek;
+
+  function saveProgress() {
+    studyProgress.activeWeek = activeWeek;
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(studyProgress));
+      storageNote.textContent = '记录保存在当前浏览器；每周是否掌握由你确认。';
+    } catch (_) {
+      storageNote.textContent = '当前浏览器不允许本地保存；进度暂时只保留到关闭页面。';
+    }
+  }
+
+  function renderProgress() {
+    const completed = Object.values(studyProgress.weeks).filter((item) => item.mastered).length;
+    progressSummary.textContent = completed + ' / 10 已掌握';
+    progressFill.style.width = (completed * 10) + '%';
+    progressTrack.setAttribute('aria-valuenow', String(completed));
+    document.querySelectorAll('.week-chip').forEach((button) => {
+      const w = Number(button.dataset.week), item = studyProgress.weeks[w];
+      const status = item.mastered ? 'mastered' : item.successfulTurns > 0 ? 'learning' : 'new';
+      button.dataset.status = status;
+      button.setAttribute('aria-pressed', String(activeWeek === w));
+      button.title = 'W' + w + ' · ' + (item.mastered ? '已掌握' : item.successfulTurns ? '学习中' : '未开始') + ' · 成功对话 ' + item.successfulTurns + ' 次';
+    });
+    if (activeWeek) {
+      const item = studyProgress.weeks[activeWeek];
+      const status = item.mastered ? '已掌握' : item.successfulTurns ? '学习中' : '尚未开始';
+      const last = item.lastStudied ? ' · 最近学习 ' + new Date(item.lastStudied).toLocaleDateString('zh-CN') : '';
+      progressDetail.textContent = 'W' + activeWeek + ' · ' + status + ' · 已完成 ' + item.successfulTurns + ' 次成功对话' + last;
+      markMastered.disabled = item.successfulTurns === 0;
+      markMastered.textContent = item.mastered ? '取消已掌握' : '标记已掌握';
+    } else {
+      progressDetail.textContent = '点选一周聚焦学习；成功完成的对话会记一次。重复点击所选周次可取消聚焦。';
+      markMastered.disabled = true;
+      markMastered.textContent = '标记已掌握';
+    }
+  }
+
+  function recordSuccessfulStudy(week) {
+    if (!week) return;
+    const item = studyProgress.weeks[week];
+    item.successfulTurns += 1;
+    item.lastStudied = new Date().toISOString();
+    saveProgress();
+    renderProgress();
+  }
+
+  function add(cls, html, meta) {
+    const d = document.createElement('div');
+    d.className = 'message ' + cls;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    const body = document.createElement('div');
+    body.className = 'message-body';
+    body.innerHTML = html;
+    bubble.appendChild(body);
+    if (meta) {
+      const m = document.createElement('div');
+      m.className = 'meta'; m.textContent = meta; bubble.appendChild(m);
+    }
+    if (cls === 'user') {
+      d.appendChild(bubble);
+    } else {
+      const avatar = document.createElement('div');
+      avatar.className = 'cat-avatar'; avatar.innerHTML = catAvatar; avatar.setAttribute('aria-hidden', 'true');
+      d.append(avatar, bubble);
+    }
+    log.appendChild(d);
+    d.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return d;
+  }
+
+  function showWelcome() {
+    add('bot', renderReply('嗨，我是小人因 🐾 你可以问我课程概念、带一个真实场景来拆解，或者让我出一道小题陪你练习。我们先从什么开始？'));
+  }
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text || send.disabled) return;
+    const weekForThisAsk = activeWeek;
+    const modelText = weekForThisAsk ? '【当前复习周次：W' + weekForThisAsk + '】\n' + text : text;
+    messages.push({ role: 'user', content: modelText });
+    add('user', renderReply(text));
+    const wait = add('bot', renderReply('我翻翻课程手帐…'));
+    starter.hidden = true;
+    send.disabled = true;
+    document.querySelectorAll('.task-button, .examples button').forEach((b) => b.disabled = true);
+    try {
+      const r = await askAgent(messages, { session });
+      messages.push({ role: 'assistant', content: r.reply });
+      recordSuccessfulStudy(weekForThisAsk);
+      wait.querySelector('.message-body').innerHTML = renderReply(r.reply);
+      const meta = wait.querySelector('.meta') || document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = '用时 ' + (r.latency_ms / 1000).toFixed(1) + ' 秒 · 今天还可提问 ' + r.quota.calls_left + ' 次';
+      if (!meta.parentElement) wait.querySelector('.bubble').appendChild(meta);
+    } catch (e) {
+      messages.pop();
+      wait.classList.add('err');
+      wait.querySelector('.message-body').innerHTML = renderReply('哎呀，连接暂时没有成功。' + e.message + ' 你可以稍后再试一次。');
+    } finally {
+      send.disabled = false;
+      document.querySelectorAll('.task-button, .examples button').forEach((b) => b.disabled = false);
+      q.focus();
+    }
+  }
+
+  document.getElementById('f').onsubmit = (e) => { e.preventDefault(); const t = q.value; q.value = ''; ask(t); };
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('f').requestSubmit(); } });
+  document.querySelectorAll('.examples button').forEach((b) => b.onclick = () => ask(b.dataset.prompt || b.textContent));
+  document.querySelectorAll('.week-chip').forEach((b) => b.onclick = () => {
+    const week = Number(b.dataset.week);
+    activeWeek = activeWeek === week ? null : week;
+    saveProgress(); renderProgress();
+  });
+  markMastered.onclick = () => {
+    if (!activeWeek || studyProgress.weeks[activeWeek].successfulTurns === 0) return;
+    studyProgress.weeks[activeWeek].mastered = !studyProgress.weeks[activeWeek].mastered;
+    saveProgress(); renderProgress();
+  };
+  document.getElementById('clear-progress').onclick = () => {
+    if (!window.confirm('清除这台浏览器保存的全部 W1–W10 学习进度吗？')) return;
+    studyProgress = freshProgress(); activeWeek = null;
+    saveProgress(); renderProgress();
+  };
+  document.getElementById('reset').onclick = () => { messages = []; session = newSession(); log.innerHTML = ''; starter.hidden = false; showWelcome(); q.focus(); };
+  renderProgress();
+  showWelcome();
+  if (CONFIG.PROJECT === 'ABC234') add('err', renderReply('请先在 config.js 里把 PROJECT 改成你在 /hw3 页面得到的项目码。'));
+</script>
+</body>
+</html>
