@@ -2,7 +2,7 @@
 
 > **项目名称：小人因**  
 > 课程：北京师范大学《工程心理学》  
-> 在线体验（GitHub Pages）：https://bnu-engpsy-fall26.github.io/yulisha-202411998302-hw3/。  
+> 在线体验（GitHub Pages）：https://bnu-engpsy-fall26.github.io/yulisha-202411998302-hw3/
 > 项目码：`DKJNC9`（公开）。不要把下载密钥或个人 API 密钥写入仓库。
 
 ## 1. DEFINE：目标用户、任务与人设
